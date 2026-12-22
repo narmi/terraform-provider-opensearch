@@ -39,11 +39,11 @@ func (f *flakyCluster) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	switch {
 	case req.URL.Path == "/":
-		io.WriteString(w, `{"version":{"number":"3.9.0","distribution":"opensearch"}}`)
+		_, _ = io.WriteString(w, `{"version":{"number":"3.9.0","distribution":"opensearch"}}`)
 	case req.Method == http.MethodGet:
-		io.WriteString(w, `{"reader":{"cluster_permissions":[],"index_permissions":[],"tenant_permissions":[]}}`)
+		_, _ = io.WriteString(w, `{"reader":{"cluster_permissions":[],"index_permissions":[],"tenant_permissions":[]}}`)
 	default:
-		io.WriteString(w, `{"status":"OK"}`)
+		_, _ = io.WriteString(w, `{"status":"OK"}`)
 	}
 }
 
@@ -71,7 +71,7 @@ func TestRoleCreateSurvivesUnavailableCluster(t *testing.T) {
 			cluster, conf := newFlakyCluster(t, fail)
 			r := resourceOpenSearchRole()
 			d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{"role_name": "reader"})
-			if err := r.Create(d, conf); err != nil {
+			if err := resourceOpensearchOpenDistroRoleCreate(d, conf); err != nil {
 				t.Fatalf("create failed: %v", err)
 			}
 			for _, body := range cluster.bodies {
