@@ -737,7 +737,7 @@ func awsHttpClient(region string, conf *ProviderConf, headers map[string]string)
 	for k, v := range headers {
 		rt.Set(k, v)
 	}
-	client.Transport = rt
+	client.Transport = withRetryUnavailable(rt)
 
 	return client, nil
 }
@@ -766,7 +766,7 @@ func tokenHttpClient(conf *ProviderConf, headers map[string]string) *http.Client
 		rt.Set(k, v)
 	}
 
-	client := &http.Client{Transport: rt}
+	client := &http.Client{Transport: withRetryUnavailable(rt)}
 
 	return client
 }
@@ -819,7 +819,7 @@ func tlsHttpClient(conf *ProviderConf, headers map[string]string) *http.Client {
 		rt.Set(k, v)
 	}
 
-	client := &http.Client{Transport: rt}
+	client := &http.Client{Transport: withRetryUnavailable(rt)}
 
 	return client
 }
@@ -847,6 +847,6 @@ func defaultHttpClient(conf *ProviderConf, headers map[string]string) *http.Clie
 		rt.Set(k, v)
 	}
 
-	client := &http.Client{Transport: rt}
+	client := &http.Client{Transport: withRetryUnavailable(rt)}
 	return client
 }
